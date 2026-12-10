@@ -7,6 +7,7 @@
 struct BatteryInfo {
     int  percent  = -1;    // 0..100, -1 = unknown
     bool charging = false;
+    bool levelUnknown = false;   // it answered (charging is valid) but cannot tell its level now: keep the last one
     int  voltage_mV = 0;   // only for voltage-based features
 };
 

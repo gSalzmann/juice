@@ -229,7 +229,7 @@ void DeviceManager::OnScanDone(ScanResult* raw) {
     std::vector<const HidppDeviceInfo*> order;
     for (auto& h : r->hid) if (h.online && h.battery.percent >= 0) order.push_back(&h);
     for (auto& h : r->hid) if (!(h.online && h.battery.percent >= 0)) order.push_back(&h);
-    std::vector<std::wstring> answered;
+    std::vector<std::wstring> answered, chargingNoLevel;
     auto in = [](const std::vector<std::wstring>& v, const std::wstring& k) {
         return std::find(v.begin(), v.end(), k) != v.end();
     };
@@ -252,6 +252,16 @@ void DeviceManager::OnScanDone(ScanResult* raw) {
             d.lastGood = now;
             d.present = true;
             answered.push_back(id);
+        } else if (h.online && h.battery.levelUnknown) {
+            // It answered but cannot tell its level now (older Logitech devices while charging): the last
+            // level stays, with the charging state it reports. While it charges that can be the level
+            // saved by a previous run, which is all there is if Juice started after the cable went in.
+            int saved;
+            long long when;
+            if (d.percent < 0 && h.battery.charging && LastKnown(id, saved, when)) d.percent = saved;
+            d.present = d.percent >= 0 && (h.battery.charging || d.lastGood);
+            d.charging = h.battery.charging;
+            if (d.charging) chargingNoLevel.push_back(id);
         } else if (h.noResponse) {
             d.present = d.lastGood && now - d.lastGood < SLEEP_GRACE_MS;
             d.asleep = d.present;
@@ -270,7 +280,7 @@ void DeviceManager::OnScanDone(ScanResult* raw) {
             d.asleep = false;
             d.present = true;
             d.percent = b.percent;
-            d.charging = false;
+            d.charging = in(chargingNoLevel, d.key);   // HID++ may still have told that it is charging
             d.lastGood = now;
             continue;
         }
