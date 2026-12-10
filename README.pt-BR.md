@@ -122,7 +122,7 @@ Abrir o `Juice.exe` de novo com ele já rodando apenas traz a janela existente d
 | Fonte | Como o Juice lê | Testado com |
 |---|---|---|
 | **Logitech HID++ 2.0** — receptores LIGHTSPEED, Unifying e Bolt, Bluetooth e USB direto | features `0x1004` (UnifiedBattery), `0x1000`, `0x1001` (tensão → %) e `0x1F20` (headsets) | G502 X PLUS (LIGHTSPEED), G309 (LIGHTSPEED e Bluetooth), G933 |
-| **Fones e headsets Bluetooth** que informam a bateria ao Windows (HFP) | propriedade de bateria que o próprio stack Bluetooth do Windows expõe | Galaxy Buds2, Galaxy Buds3 Pro |
+| **Fones e headsets Bluetooth** que informam a bateria ao Windows (HFP) | propriedade de bateria que o próprio stack Bluetooth do Windows expõe | Galaxy Buds2, Galaxy Buds3 Pro, Edifier W800BT |
 | **Galaxy Buds: cada fone e o estojo** *(opcional, desligado por padrão)* — Buds+ e mais novos | o canal próprio dos fones (o mesmo que o app Galaxy Wearable usa), que envia cada fone e o estojo logo que é aberto ([protocolo do GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient)) | Galaxy Buds2 |
 | **Caixas de som JBL** *(opcional, desligado por padrão)* | serviço de controle Bluetooth LE da JBL — o mesmo do app JBL Portable ([protocolo do JBLControl](https://github.com/ffrafat/JBLControl)) | JBL Flip 7 |
 | **Controle Xbox Wireless** pelo Bluetooth | o relatório de bateria que o controle envia sozinho a cada ~20 s (4 níveis: 10/40/70/100%) | controle do Xbox One S |

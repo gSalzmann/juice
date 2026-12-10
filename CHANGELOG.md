@@ -4,7 +4,7 @@
 
 All notable changes to Juice. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-10
 
 ### Added
 - **Galaxy Buds: each earbud and the case** (Buds+ and later), read from the earbuds' own channel: one row with
@@ -30,6 +30,10 @@ All notable changes to Juice. Versions follow [Semantic Versioning](https://semv
 - **Older Logitech devices** (feature `0x1000`) only report their level while discharging: on the charger
   they showed 0%, and a low battery warning when the charge completed. Now the last level stays while they
   charge, and a complete charge is 100% *(not tested yet)*.
+
+### Tested
+- G933 on the charger, against Logitech G HUB, from 66% to a complete charge (on battery not compared yet);
+  Edifier W800BT (Bluetooth).
 
 ## [1.2.0] — 2026-11-25
 
@@ -90,7 +94,7 @@ device, English and Portuguese.
 
 Todas as mudanças relevantes do Juice. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [1.3.0] — 10/12/2026
 
 ### Novidades
 - **Galaxy Buds: cada fone e o estojo** (Buds+ e mais novos), pelo canal próprio dos fones: uma linha com o fone
@@ -117,6 +121,10 @@ Todas as mudanças relevantes do Juice. As versões seguem o [Versionamento Sem�
 - **Dispositivos Logitech mais antigos** (feature `0x1000`) só informam o nível enquanto descarregam: no
   carregador apareciam com 0%, e com aviso de bateria fraca quando a carga terminava. Agora o último nível
   fica enquanto carregam, e a carga completa vale 100% *(ainda não testado)*.
+
+### Testado
+- G933 no carregador, comparado com o Logitech G HUB, de 66% até a carga completa (na bateria ainda não
+  comparado); Edifier W800BT (Bluetooth).
 
 ## [1.2.0] — 25/11/2026
 
@@ -172,6 +180,7 @@ Primeira versão: bateria de dispositivos Logitech HID++ e fones Bluetooth no bo
 de progresso e selo), janela compacta, ícone na bandeja ao fechar, aviso de bateria baixa, dispositivo de menor
 bateria / fixo / alternando, inglês e português.
 
+[1.3.0]: https://github.com/gSalzmann/juice/releases/tag/v1.3.0
 [1.2.0]: https://github.com/gSalzmann/juice/releases/tag/v1.2.0
 [1.1.0]: https://github.com/gSalzmann/juice/releases/tag/v1.1.0
 [1.0.0]: https://github.com/gSalzmann/juice/releases/tag/v1.0.0
