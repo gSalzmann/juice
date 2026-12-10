@@ -36,6 +36,10 @@ constexpr DWORD    TIMEOUT_MS   = 600;
 constexpr uint8_t  ERR1_UNKNOWN_DEVICE = 0x08;  // HID++ 1.0: no device paired on this slot
 constexpr uint8_t  ERR1_RESOURCE       = 0x09;  // HID++ 1.0: device paired but not reachable
 
+constexpr uint16_t PID_G933     = 0x0A5B;       // G933 headset (its dongle)
+// Status byte of ADC_MEASUREMENT (0x1F20): 0x01 on battery, 0x03 charging, 0x07 full; bit 0 clear = headset off.
+constexpr uint8_t  ADC_VALID = 0x01, ADC_CHARGING = 0x02, ADC_FULL = 0x07;
+
 void (*g_log)(const wchar_t*) = nullptr;
 
 void Log(const wchar_t* fmt, ...) {
@@ -277,20 +281,74 @@ std::wstring ReadName(Channel& ch, uint8_t dev, uint8_t fi) {
     return w;
 }
 
+// Linear interpolation in a table of {mV, value} rows sorted by falling voltage; clamps at both ends.
+template <size_t N>
+int Interpolate(const int (&t)[N][2], int mv) {
+    if (mv >= t[0][0]) return t[0][1];
+    for (size_t i = 1; i < N; ++i) {
+        if (mv >= t[i][0])
+            return t[i][1] + (mv - t[i][0]) * (t[i - 1][1] - t[i][1]) / (t[i - 1][0] - t[i][0]);
+    }
+    return t[N - 1][1];
+}
+
 // Approximate Li-ion discharge curve used by Logitech devices (mV -> %).
 int VoltageToPercent(int mv) {
     static const int table[][2] = {
         {4186, 100}, {4067, 90}, {3989, 80}, {3922, 70}, {3859, 60}, {3811, 50},
         {3778, 40},  {3751, 30}, {3717, 20}, {3671, 10}, {3646, 5},  {3579, 2}, {3500, 0},
     };
-    if (mv >= table[0][0]) return 100;
-    for (size_t i = 1; i < sizeof(table) / sizeof(table[0]); ++i) {
-        if (mv >= table[i][0]) {
-            int v0 = table[i][0], p0 = table[i][1], v1 = table[i - 1][0], p1 = table[i - 1][1];
-            return p0 + (mv - v0) * (p1 - p0) / (v1 - v0);
-        }
+    return Interpolate(table, mv);
+}
+
+// G933 headset. The same voltage means a different level on battery, on the charger and at the end of
+// the charge, so it has one curve for each ({mV, tenths of a percent}), reduced from the battery
+// description Logitech G HUB installs for this headset (g933\battery.xml); the result stays within
+// about a point of what G HUB shows.
+//
+// On the charger the voltage climbs to about 4.29 V (92%) and then falls back to about 4.22 V while the
+// charge is topped up to 100%, with the same status byte. The highest voltage of the charge is kept to
+// tell the two apart: a clear drop from it, that high, is the final part.
+struct ChargePeak { int mv = 0; bool topping = false; };
+std::map<std::wstring, ChargePeak> g_chargePeak;   // by device key; scans never overlap
+
+int G933Percent(const std::wstring& key, int mv, uint8_t status) {
+    // Near the end the headset turns its lights off and the voltage climbs back ~40 mV, so 3.55-3.59 V
+    // happens twice; the table follows the first time and then joins the rest of the curve.
+    static const int discharge[][2] = {
+        {4057, 1000}, {4003, 972}, {3931, 896}, {3869, 837}, {3819, 776}, {3701, 592},
+        {3658, 493},  {3635, 418}, {3622, 362}, {3605, 278}, {3578, 194}, {3549, 137},
+        {3521, 37},   {3304, 0},
+    };
+    static const int rising[][2] = {
+        {4292, 920}, {4187, 804}, {4110, 686}, {4027, 519}, {4000, 450}, {3984, 387},
+        {3974, 324}, {3965, 258}, {3956, 223}, {3919, 151}, {3882, 88},  {3866, 54},
+        {3785, 29},  {3600, 4},   {3404, 0},
+    };
+    static const int topping[][2] = {
+        {4290, 922}, {4271, 941}, {4256, 960}, {4247, 965}, {4219, 992}, {4217, 1000},
+    };
+    constexpr int TOPPING_FROM_MV = 4210, TOPPING_DROP_MV = 12;
+
+    int tenths = 1000;
+    const wchar_t* curve = L"full";
+    if (!(status & ADC_CHARGING)) {
+        g_chargePeak.erase(key);
+        tenths = Interpolate(discharge, mv);
+        curve = L"discharge";
+    } else if (status == ADC_FULL) {
+        g_chargePeak.erase(key);
+    } else {
+        ChargePeak& p = g_chargePeak[key];
+        if (mv > p.mv) p.mv = mv;
+        const int drop = p.mv - mv;
+        if (mv < TOPPING_FROM_MV || drop < TOPPING_DROP_MV / 2) p.topping = false;   // rising (again)
+        else if (drop >= TOPPING_DROP_MV) p.topping = true;
+        tenths = p.topping ? Interpolate(topping, mv) : Interpolate(rising, mv);
+        curve = p.topping ? L"topping" : L"rising";
     }
-    return 0;
+    Log(L"    G933 %s curve: %d.%d%%", curve, tenths / 10, tenths % 10);
+    return (tenths + 5) / 10;
 }
 
 bool ReadBattery(Channel& ch, uint8_t dev, HidppDeviceInfo& d) {
@@ -335,10 +393,16 @@ bool ReadBattery(Channel& ch, uint8_t dev, HidppDeviceInfo& d) {
             return false;
         }
         d.battery.voltage_mV = (r[0] << 8) | r[1];
-        Log(L"    0x1F20 voltage=%dmV flags=0x%02X", d.battery.voltage_mV, r[2]);
-        if (!(r[2] & 0x01)) return false;                    // measurement not valid (headset off)
-        d.battery.percent = VoltageToPercent(d.battery.voltage_mV);
-        d.battery.charging = (r[2] & 0x02) != 0;
+        const uint8_t status = r[2];
+        const bool g933 = d.receiverPid == PID_G933;
+        Log(L"    0x1F20 voltage=%dmV flags=0x%02X", d.battery.voltage_mV, status);
+        if (!(status & ADC_VALID)) {                         // measurement not valid (headset off)
+            if (g933) g_chargePeak.erase(d.key);
+            return false;
+        }
+        d.battery.percent = g933 ? G933Percent(d.key, d.battery.voltage_mV, status)
+                                 : VoltageToPercent(d.battery.voltage_mV);
+        d.battery.charging = (status & ADC_CHARGING) != 0;
         return true;
     }
     Log(L"    no known battery feature");
