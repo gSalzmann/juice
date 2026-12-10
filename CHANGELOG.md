@@ -11,6 +11,12 @@ All notable changes to Juice. Versions follow [Semantic Versioning](https://semv
   the earbud that runs out first, each earbud and the case in the status (optional, off by default; the channel
   is opened at most every 10 minutes). Tested with the Galaxy Buds2.
 
+### Fixed
+- **G933: the level now matches Logitech G HUB.** The headset reports its battery voltage, which was read with
+  a generic curve: too low on battery (about 15% shown with more than half left, so the low battery warning
+  came far too early) and too high on the charger (100% and the full charge notification at about 80%). It
+  now has its own curves for battery, charging and the end of the charge.
+
 ## [1.2.0] — 2026-11-25
 
 ### Added
@@ -76,6 +82,12 @@ Todas as mudanças relevantes do Juice. As versões seguem o [Versionamento Sem�
 - **Galaxy Buds: cada fone e o estojo** (Buds+ e mais novos), pelo canal próprio dos fones: uma linha com o fone
   que acaba primeiro, cada fone e o estojo no status (opcional, desligado por padrão; o canal é aberto no máximo a
   cada 10 minutos). Testado com o Galaxy Buds2.
+
+### Correções
+- **G933: o nível agora bate com o Logitech G HUB.** O headset informa a tensão da bateria, que era lida com
+  uma curva genérica: baixa demais na bateria (uns 15% com mais da metade sobrando, então o aviso de bateria
+  fraca vinha cedo demais) e alta demais no carregador (100% e o aviso de carga completa com uns 80%). Agora
+  ele tem curvas próprias para bateria, carga e fim da carga.
 
 ## [1.2.0] — 25/11/2026
 
