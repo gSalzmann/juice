@@ -11,11 +11,25 @@ All notable changes to Juice. Versions follow [Semantic Versioning](https://semv
   the earbud that runs out first, each earbud and the case in the status (optional, off by default; the channel
   is opened at most every 10 minutes). Tested with the Galaxy Buds2.
 
+### Changed
+- Logitech devices that only report "critical / low / good / full" show "full" as 90%, and 100% only when the
+  charge is complete (it was 100% for the whole upper range) *(not tested yet)*.
+- **AirPods and Beats** report their level in tens: the level shown is the middle of each range (35% for
+  30–39%), as on PlayStation controllers, instead of its lower end *(not tested yet)*.
+
 ### Fixed
 - **G933: the level now matches Logitech G HUB.** The headset reports its battery voltage, which was read with
   a generic curve: too low on battery (about 15% shown with more than half left, so the low battery warning
   came far too early) and too high on the charger (100% and the full charge notification at about 80%). It
   now has its own curves for battery, charging and the end of the charge.
+- **G935, G733 and G533** had the same problem and also get their own curves: the G935 and G733 use the
+  G933's (as HeadsetControl does), the G533 its own, from the maps published by g933-utils *(not tested yet)*.
+- **Logitech mice that report their voltage** (feature `0x1001`): on the charger the level now stops at 99%
+  until the mouse says the charge is complete; it reached 100%, and the full charge notification, well
+  before that *(not tested yet)*.
+- **Older Logitech devices** (feature `0x1000`) only report their level while discharging: on the charger
+  they showed 0%, and a low battery warning when the charge completed. Now the last level stays while they
+  charge, and a complete charge is 100% *(not tested yet)*.
 
 ## [1.2.0] — 2026-11-25
 
@@ -83,11 +97,26 @@ Todas as mudanças relevantes do Juice. As versões seguem o [Versionamento Sem�
   que acaba primeiro, cada fone e o estojo no status (opcional, desligado por padrão; o canal é aberto no máximo a
   cada 10 minutos). Testado com o Galaxy Buds2.
 
+### Mudanças
+- Dispositivos Logitech que só informam "crítico / baixo / bom / cheio" mostram "cheio" como 90%, e 100% só
+  quando a carga termina (era 100% em toda a faixa de cima) *(ainda não testado)*.
+- **AirPods e Beats** informam o nível em dezenas: o nível mostrado é o meio de cada faixa (35% para 30–39%),
+  como nos controles PlayStation, em vez do início dela *(ainda não testado)*.
+
 ### Correções
 - **G933: o nível agora bate com o Logitech G HUB.** O headset informa a tensão da bateria, que era lida com
   uma curva genérica: baixa demais na bateria (uns 15% com mais da metade sobrando, então o aviso de bateria
   fraca vinha cedo demais) e alta demais no carregador (100% e o aviso de carga completa com uns 80%). Agora
   ele tem curvas próprias para bateria, carga e fim da carga.
+- **G935, G733 e G533** tinham o mesmo problema e também passam a ter curvas próprias: o G935 e o G733 usam as
+  do G933 (como faz o HeadsetControl), o G533 as dele, dos mapas publicados pelo g933-utils *(ainda não
+  testado)*.
+- **Mouses Logitech que informam a tensão** (feature `0x1001`): no carregador o nível agora para em 99% até o
+  mouse avisar que a carga terminou; ele chegava a 100%, e ao aviso de carga completa, bem antes disso
+  *(ainda não testado)*.
+- **Dispositivos Logitech mais antigos** (feature `0x1000`) só informam o nível enquanto descarregam: no
+  carregador apareciam com 0%, e com aviso de bateria fraca quando a carga terminava. Agora o último nível
+  fica enquanto carregam, e a carga completa vale 100% *(ainda não testado)*.
 
 ## [1.2.0] — 25/11/2026
 
