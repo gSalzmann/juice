@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>A bateria do seu mouse, teclado, headset, caixa de som e controle sem fio, direto na barra de tarefas do Windows.</b><br>
-  Sem G HUB, sem serviço em segundo plano, sem instalador — um único <code>.exe</code> de ~410 KB.
+  Sem G HUB, sem serviço em segundo plano, sem instalador — um único <code>.exe</code> de ~435 KB.
 </p>
 
 <p align="center">

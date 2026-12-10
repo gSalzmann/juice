@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>The battery level of your wireless mouse, keyboard, headset, speaker and controller, right on the Windows taskbar.</b><br>
-  No G HUB, no background service, no installer — a single ~410 KB <code>.exe</code>.
+  No G HUB, no background service, no installer — a single ~435 KB <code>.exe</code>.
 </p>
 
 <p align="center">
