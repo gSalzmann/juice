@@ -14,7 +14,8 @@
 //   [0] 0x07 type  [1] 0x19 length  [2] 0x01  [3..4] model id  [5] status
 //   [6] earbud levels: two nibbles; which one is the left earbud depends on status bit 5
 //   [7] high nibble charging flags (left/right as above, bit 2 = case), low nibble case level
-//   levels are 0..10 (x10%), 15 = unknown (earbud in the closed case or out of range)
+//   levels are 0..10: 10 = 100%, below that the tens digit (3 = 30-39%), shown as the middle of the range
+//   (35%) like OpenPods does; 15 = unknown (earbud in the closed case or out of range)
 // Anyone's AirPods nearby advertise the same way, so only strong signals count (close to the PC) and
 // the strongest one per model wins. Untested: no hardware available.
 
@@ -228,7 +229,7 @@ bool DecodeApple(const std::vector<uint8_t>& d, BleDeviceInfo& out) {
     const bool flip = (d[5] & 0x20) == 0;
     const int hi = d[6] >> 4, lo = d[6] & 0x0F, flags = d[7] >> 4;
     const int left = flip ? hi : lo, right = flip ? lo : hi, box = d[7] & 0x0F;
-    auto pct = [](int v) { return v <= 10 ? v * 10 : -1; };
+    auto pct = [](int v) { return v < 10 ? v * 10 + 5 : v == 10 ? 100 : -1; };
     out.parts[0] = pct(left);
     out.parts[1] = pct(right);
     out.parts[2] = pct(box);
